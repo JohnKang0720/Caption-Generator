@@ -1,6 +1,9 @@
-venv/
-glove.6B.50d.txt
-captions.txt
-Images/
-visual_dataset/
-twitter_images/
+__pycache__/
+*.pyc
+.venv/
+data/
+figures/_smoke.png
+.pytest_cache/
+.DS_Store
+
+figures/_*.png
