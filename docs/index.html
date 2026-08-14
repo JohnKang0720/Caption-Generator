@@ -42,35 +42,36 @@
   <footer>Show, Attend &amp; Tell · trained on Flickr8k · <a href="https://github.com/JohnKang0720/Caption-Generator">source</a></footer>
 </div>
 
-<div class="overlay" id="overlay" onclick="if(event.target===this)close()">
+<div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
   <div class="modal">
     <div class="row">
       <h2 id="cap"></h2>
-      <button class="close" onclick="close()">✕</button>
+      <button class="close" onclick="closeModal()">✕</button>
     </div>
-    <div class="row"><button onclick="speak()">🔊 Hear it</button></div>
+    <div class="row"><button onclick="speakCaption()">🔊 Hear it</button></div>
     <img id="attn" alt="attention maps" />
   </div>
 </div>
 
 <script>
   let current = "";
-  function speak() { speechSynthesis.speak(new SpeechSynthesisUtterance(current)); }
-  function open(item) {
+  function speakCaption() { speechSynthesis.speak(new SpeechSynthesisUtterance(current)); }
+  function openModal(item) {
     current = item.caption;
     document.getElementById("cap").textContent = item.caption.charAt(0).toUpperCase() + item.caption.slice(1);
     document.getElementById("attn").src = "figures/" + item.image + ".png";
     document.getElementById("overlay").classList.add("open");
-    speak();
+    speakCaption();
   }
-  function close() { document.getElementById("overlay").classList.remove("open"); speechSynthesis.cancel(); }
+  function closeModal() { document.getElementById("overlay").classList.remove("open"); speechSynthesis.cancel(); }
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
   fetch("data.json").then(r => r.json()).then(items => {
     const grid = document.getElementById("grid");
     items.forEach(item => {
       const card = document.createElement("div");
       card.className = "card";
-      card.onclick = () => open(item);
+      card.onclick = () => openModal(item);
       card.innerHTML = `<img src="images/${item.image}" alt=""><p>${item.caption}</p>`;
       grid.appendChild(card);
     });
