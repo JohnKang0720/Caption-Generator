@@ -4,30 +4,42 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Assistive Captioning — attention captions read aloud</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400..600&display=swap" rel="stylesheet" />
 <style>
-  :root { --bg:#0a0a0a; --card:#141414; --line:#242424; --ink:#e6e6e6; --mute:#8a8a8a; }
-  * { box-sizing:border-box; }
-  body { margin:0; background:var(--bg); color:var(--ink); font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif; }
-  .wrap { max-width:1000px; margin:0 auto; padding:56px 20px 80px; }
-  .eyebrow { font-family:ui-monospace,monospace; letter-spacing:.28em; text-transform:uppercase; font-size:.72rem; color:var(--mute); }
-  h1 { font-size:clamp(2rem,5vw,2.8rem); margin:.4rem 0 .5rem; letter-spacing:-.02em; }
-  p.lede { color:var(--mute); max-width:60ch; line-height:1.6; }
-  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(220px,1fr)); gap:16px; margin-top:36px; }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; overflow:hidden; cursor:pointer; transition:transform .2s, border-color .2s; }
-  .card:hover { transform:translateY(-3px); border-color:#3a3a3a; }
-  .card img { width:100%; aspect-ratio:1; object-fit:cover; display:block; }
-  .card p { margin:0; padding:12px 14px; font-size:.9rem; line-height:1.4; }
-  .overlay { position:fixed; inset:0; background:rgba(5,5,5,.85); backdrop-filter:blur(6px); display:none; align-items:center; justify-content:center; padding:20px; z-index:10; }
-  .overlay.open { display:flex; }
-  .modal { background:var(--card); border:1px solid var(--line); border-radius:16px; max-width:900px; width:100%; max-height:90vh; overflow:auto; padding:22px; }
-  .modal img { width:100%; border-radius:8px; }
-  .modal h2 { margin:.2rem 0 1rem; font-size:1.3rem; }
-  .row { display:flex; gap:10px; align-items:center; margin-bottom:16px; flex-wrap:wrap; }
-  button { font:inherit; border:1px solid var(--line); background:#1c1c1c; color:var(--ink); border-radius:999px; padding:8px 16px; cursor:pointer; }
-  button:hover { border-color:#3a3a3a; }
-  .close { margin-left:auto; }
-  footer { margin-top:48px; font-family:ui-monospace,monospace; font-size:.75rem; color:var(--mute); }
-  a { color:var(--ink); }
+  :root{--bg:#e4eae7;--ink:#22302c;--soft:#50605b;--line:#c5d0cb;--accent:#2f6656;--font:'Instrument Sans',system-ui,sans-serif}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);line-height:1.6;-webkit-font-smoothing:antialiased}
+  a{color:inherit;text-underline-offset:4px;text-decoration-thickness:1px}
+  a:hover{color:var(--accent)}
+  h1,h2,h3{font-weight:500;text-wrap:balance}
+  button{font:inherit;color:inherit;cursor:pointer}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+  .eyebrow{color:var(--soft);margin:0}
+  footer{margin-top:64px;padding-top:18px;border-top:1px solid var(--line);font-size:.9rem;color:var(--soft)}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+  .wrap{max-width:1320px;margin:0 auto;padding:clamp(28px,5vw,64px) clamp(18px,3vw,40px) 40px}
+  h1{font-size:clamp(2.3rem,5vw,3.6rem);line-height:1.02;letter-spacing:-.04em;margin:.6rem 0 1rem}
+  .lede{max-width:62ch;margin:0;color:var(--soft)}
+  .grid{columns:1;column-gap:28px;margin-top:48px}
+  @media(min-width:600px){.grid{columns:2}}
+  @media(min-width:1000px){.grid{columns:3}}
+  .card{display:block;width:100%;break-inside:avoid;margin:0 0 32px;padding:0;border:0;background:none;text-align:left}
+  .card img{display:block;width:100%;height:auto;transition:opacity .25s}
+  .card:hover img{opacity:.86}
+  .card span{display:block;margin-top:10px;font-size:1.05rem;line-height:1.4}
+  .card:hover span{text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px}
+  .overlay{position:fixed;inset:0;display:none;align-items:center;justify-content:center;padding:16px;background:rgba(34,48,44,.6);z-index:10}
+  .overlay.open{display:flex}
+  .modal{width:100%;max-width:960px;max-height:92vh;overflow:auto;background:#fff;padding:clamp(18px,3vw,36px)}
+  .modal img{display:block;width:100%}
+  .modal h2{margin:0;font-size:clamp(1.3rem,3vw,1.9rem);line-height:1.2;letter-spacing:-.02em}
+  .row{display:flex;gap:16px;align-items:flex-start;margin-bottom:14px}
+  .row button{min-height:44px;background:none;border:1px solid var(--line);padding:0 18px;border-radius:4px}
+  .row button:hover{border-color:var(--ink)}
+  .row .close{margin:-8px -8px 0 auto;border:0;padding:0 14px}
 </style>
 </head>
 <body>
@@ -43,10 +55,10 @@
 </div>
 
 <div class="overlay" id="overlay" onclick="if(event.target===this)closeModal()">
-  <div class="modal">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cap">
     <div class="row">
       <h2 id="cap"></h2>
-      <button class="close" onclick="closeModal()">✕</button>
+      <button class="close" id="close" aria-label="Close" onclick="closeModal()">✕</button>
     </div>
     <div class="row"><button onclick="speakCaption()">🔊 Hear it</button></div>
     <img id="attn" alt="attention maps" />
@@ -54,25 +66,27 @@
 </div>
 
 <script>
-  let current = "";
+  let current = "", opener;
   function speakCaption() { speechSynthesis.speak(new SpeechSynthesisUtterance(current)); }
   function openModal(item) {
     current = item.caption;
     document.getElementById("cap").textContent = item.caption.charAt(0).toUpperCase() + item.caption.slice(1);
     document.getElementById("attn").src = "figures/" + item.image + ".png";
     document.getElementById("overlay").classList.add("open");
+    opener = document.activeElement;
+    document.getElementById("close").focus();
     speakCaption();
   }
-  function closeModal() { document.getElementById("overlay").classList.remove("open"); speechSynthesis.cancel(); }
+  function closeModal() { opener && opener.focus({ preventScroll: true }); opener = null; document.getElementById("overlay").classList.remove("open"); speechSynthesis.cancel(); }
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeModal(); });
 
   fetch("data.json").then(r => r.json()).then(items => {
     const grid = document.getElementById("grid");
     items.forEach(item => {
-      const card = document.createElement("div");
+      const card = document.createElement("button");
       card.className = "card";
       card.onclick = () => openModal(item);
-      card.innerHTML = `<img src="images/${item.image}" alt=""><p>${item.caption}</p>`;
+      card.innerHTML = `<img src="images/${item.image}" alt=""><span>${item.caption}</span>`;
       grid.appendChild(card);
     });
   });
